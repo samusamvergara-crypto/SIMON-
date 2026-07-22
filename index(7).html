@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simón Dice: Los 4 Colores</title>
+
+  <style>
+    :root {
+      --bg1: #101b3f;
+      --bg2: #071022;
+      --white: #ffffff;
+      --shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--white);
+      background:
+        radial-gradient(circle at top, #263a78 0%, var(--bg1) 38%, var(--bg2) 100%);
+      overflow-x: hidden;
+    }
+
+    button,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      width: min(1500px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 16px;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 4.8rem);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      font-size: clamp(1rem, 1.6vw, 1.5rem);
+      color: #dbe5ff;
+    }
+
+    .top-panel {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+    }
+
+    .stat {
+      min-width: 145px;
+      padding: 10px 16px;
+      text-align: center;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .stat small {
+      display: block;
+      color: #cfd9f3;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.7rem;
+      margin-top: 3px;
+    }
+
+    .control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    select {
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .game-area {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .color-card {
+      position: relative;
+      min-height: 210px;
+      border: 8px solid rgba(255, 255, 255, 0.26);
+      border-radius: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2.2rem, 5vw, 5.5rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 0 4px 10px rgba(0, 0, 0, 0.48);
+      box-shadow: inset 0 -18px 35px rgba(0, 0, 0, 0.18), var(--shadow);
+      transition: transform 0.2s ease, filter 0.2s ease, border-color 0.2s ease;
+    }
+
+    .color-card::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 20px;
+      border: 3px dashed rgba(255, 255, 255, 0.35);
+    }
+
+    .blue { background: #1478ff; }
+    .red { background: #f03434; }
+    .yellow {
+      background: #ffd622;
+      color: #172039;
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.45);
+    }
+    .green { background: #1db954; }
+
+    .color-card.active {
+      transform: scale(1.035);
+      filter: brightness(1.35);
+      border-color: #ffffff;
+      animation: pulse 0.7s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse {
+      from {
+        box-shadow: 0 0 25px rgba(255, 255, 255, 0.6), var(--shadow);
+      }
+      to {
+        box-shadow: 0 0 65px rgba(255, 255, 255, 0.95), var(--shadow);
+      }
+    }
+
+    .message-box {
+      min-height: 108px;
+      padding: 14px 18px;
+      border-radius: 22px;
+      text-align: center;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.28);
+      box-shadow: var(--shadow);
+    }
+
+    #instruction {
+      font-size: clamp(1.8rem, 4vw, 4rem);
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 22px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      color: #13203e;
+      background: #ffffff;
+      box-shadow: 0 7px 0 #b8c2d9;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #b8c2d9;
+    }
+
+    .btn.primary {
+      color: #ffffff;
+      background: #ff8a00;
+      box-shadow: 0 7px 0 #b85c00;
+    }
+
+    .btn.danger {
+      color: #ffffff;
+      background: #e83f5b;
+      box-shadow: 0 7px 0 #9f2438;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .help {
+      text-align: center;
+      color: #d5def3;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .countdown {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .countdown.show {
+      display: grid;
+    }
+
+    .countdown-number {
+      font-size: min(35vw, 340px);
+      font-weight: 1000;
+      text-shadow: 0 10px 40px #000;
+      animation: pop 0.75s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.3); opacity: 0; }
+      55% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .game-area {
+        gap: 9px;
+      }
+
+      .color-card {
+        min-height: 150px;
+        border-radius: 22px;
+        border-width: 5px;
+      }
+
+      .top-panel {
+        gap: 7px;
+      }
+
+      .stat {
+        min-width: 110px;
+        padding: 7px 10px;
+      }
+
+      .stat strong {
+        font-size: 1.25rem;
+      }
+
+      .message-box {
+        min-height: 80px;
+      }
+
+      .btn {
+        padding: 11px 15px;
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <h1>Simón Dice</h1>
+      <p class="subtitle">¡Escucha el color y párate sobre el cartón correcto!</p>
+    </header>
+
+    <section class="top-panel">
+      <div class="stat">
+        <small>Ronda</small>
+        <strong id="round">0</strong>
+      </div>
+
+      <div class="stat">
+        <small>Tiempo</small>
+        <strong id="timer">--</strong>
+      </div>
+
+      <div class="control">
+        <label for="speed"><strong>Velocidad:</strong></label>
+        <select id="speed">
+          <option value="6000">Lenta</option>
+          <option value="4500" selected>Normal</option>
+          <option value="3200">Rápida</option>
+          <option value="2300">Experto</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label>
+          <input id="voiceToggle" type="checkbox" checked />
+          <strong>Voz</strong>
+        </label>
+      </div>
+    </section>
+
+    <section class="game-area" aria-label="Colores del juego">
+      <div class="color-card blue" data-color="AZUL">AZUL</div>
+      <div class="color-card red" data-color="ROJO">ROJO</div>
+      <div class="color-card yellow" data-color="AMARILLO">AMARILLO</div>
+      <div class="color-card green" data-color="VERDE">VERDE</div>
+    </section>
+
+    <section>
+      <div class="message-box">
+        <div id="instruction">Presiona INICIAR</div>
+      </div>
+
+      <div class="buttons" style="margin-top: 14px;">
+        <button id="startBtn" class="btn primary">▶ INICIAR</button>
+        <button id="pauseBtn" class="btn" disabled>⏸ PAUSAR</button>
+        <button id="repeatBtn" class="btn" disabled>🔊 REPETIR COLOR</button>
+        <button id="resetBtn" class="btn danger">↻ REINICIAR</button>
+        <button id="fullBtn" class="btn">⛶ PANTALLA COMPLETA</button>
+      </div>
+
+      <p class="help" style="margin-top: 14px;">
+        Teclas: <strong>Espacio</strong> iniciar/pausar ·
+        <strong>R</strong> repetir ·
+        <strong>F</strong> pantalla completa
+      </p>
+    </section>
+  </main>
+
+  <div id="countdown" class="countdown">
+    <div id="countdownNumber" class="countdown-number">3</div>
+  </div>
+
+  <script>
+    const colors = [
+      { name: "AZUL", className: "blue" },
+      { name: "ROJO", className: "red" },
+      { name: "AMARILLO", className: "yellow" },
+      { name: "VERDE", className: "green" }
+    ];
+
+    const cards = [...document.querySelectorAll(".color-card")];
+    const instruction = document.getElementById("instruction");
+    const roundEl = document.getElementById("round");
+    const timerEl = document.getElementById("timer");
+    const speedSelect = document.getElementById("speed");
+    const voiceToggle = document.getElementById("voiceToggle");
+
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const repeatBtn = document.getElementById("repeatBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const fullBtn = document.getElementById("fullBtn");
+
+    const countdown = document.getElementById("countdown");
+    const countdownNumber = document.getElementById("countdownNumber");
+
+    let gameRunning = false;
+    let paused = false;
+    let round = 0;
+    let lastColor = "";
+    let colorTimeout = null;
+    let timerInterval = null;
+    let remainingSeconds = 0;
+    let previousIndex = -1;
+
+    function speak(text) {
+      if (!voiceToggle.checked || !("speechSynthesis" in window)) return;
+
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "es-ES";
+      utterance.rate = 0.88;
+      utterance.pitch = 1;
+      utterance.volume = 1;
+      speechSynthesis.speak(utterance);
+    }
+
+    function clearActive() {
+      cards.forEach(card => card.classList.remove("active"));
+    }
+
+    function highlightColor(name) {
+      clearActive();
+      const card = cards.find(card => card.dataset.color === name);
+      if (card) card.classList.add("active");
+    }
+
+    function chooseColor() {
+      let index;
+
+      do {
+        index = Math.floor(Math.random() * colors.length);
+      } while (index === previousIndex && colors.length > 1);
+
+      previousIndex = index;
+      return colors[index];
+    }
+
+    function updateButtons() {
+      startBtn.disabled = gameRunning && !paused;
+      pauseBtn.disabled = !gameRunning;
+      repeatBtn.disabled = !lastColor;
+      pauseBtn.textContent = paused ? "▶ CONTINUAR" : "⏸ PAUSAR";
+    }
+
+    function beginTimer(milliseconds) {
+      clearInterval(timerInterval);
+      remainingSeconds = Math.ceil(milliseconds / 1000);
+      timerEl.textContent = remainingSeconds;
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+
+        if (remainingSeconds <= 0) {
+          timerEl.textContent = "0";
+          clearInterval(timerInterval);
+        } else {
+          timerEl.textContent = remainingSeconds;
+        }
+      }, 1000);
+    }
+
+    function nextRound() {
+      if (!gameRunning || paused) return;
+
+      clearTimeout(colorTimeout);
+      clearInterval(timerInterval);
+
+      round++;
+      roundEl.textContent = round;
+
+      const selected = chooseColor();
+      lastColor = selected.name;
+
+      instruction.textContent = `¡PÁRATE EN ${selected.name}!`;
+      highlightColor(selected.name);
+      speak(`Simón dice: párate en el color ${selected.name.toLowerCase()}`);
+
+      const duration = Number(speedSelect.value);
+      beginTimer(duration);
+
+      colorTimeout = setTimeout(() => {
+        if (!gameRunning || paused) return;
+
+        clearActive();
+        instruction.textContent = "¡CAMBIO!";
+        speak("Cambio");
+
+        colorTimeout = setTimeout(nextRound, 800);
+      }, duration);
+    }
+
+    function runCountdown() {
+      return new Promise(resolve => {
+        let count = 3;
+        countdown.classList.add("show");
+        countdownNumber.textContent = count;
+
+        const interval = setInterval(() => {
+          count--;
+
+          if (count > 0) {
+            countdownNumber.textContent = count;
+            countdownNumber.style.animation = "none";
+            void countdownNumber.offsetWidth;
+            countdownNumber.style.animation = "pop 0.75s ease";
+          } else {
+            countdownNumber.textContent = "¡YA!";
+            speak("¡Ya!");
+
+            setTimeout(() => {
+              clearInterval(interval);
+              countdown.classList.remove("show");
+              resolve();
+            }, 700);
+          }
+        }, 850);
+      });
+    }
+
+    async function startGame() {
+      if (gameRunning && !paused) return;
+
+      if (paused) {
+        paused = false;
+        instruction.textContent = lastColor
+          ? `¡PÁRATE EN ${lastColor}!`
+          : "¡CONTINÚA!";
+        updateButtons();
+        nextRound();
+        return;
+      }
+
+      gameRunning = true;
+      paused = false;
+      round = 0;
+      lastColor = "";
+      previousIndex = -1;
+
+      roundEl.textContent = "0";
+      timerEl.textContent = "--";
+      instruction.textContent = "¡PREPÁRENSE!";
+      updateButtons();
+
+      await runCountdown();
+      nextRound();
+    }
+
+    function togglePause() {
+      if (!gameRunning) return;
+
+      paused = !paused;
+      clearTimeout(colorTimeout);
+      clearInterval(timerInterval);
+      clearActive();
+      speechSynthesis.cancel();
+
+      if (paused) {
+        instruction.textContent = "JUEGO EN PAUSA";
+        timerEl.textContent = "--";
+      } else {
+        instruction.textContent = "¡CONTINUAMOS!";
+        setTimeout(nextRound, 700);
+      }
+
+      updateButtons();
+    }
+
+    function repeatColor() {
+      if (!lastColor) return;
+
+      instruction.textContent = `¡PÁRATE EN ${lastColor}!`;
+      highlightColor(lastColor);
+      speak(`Simón dice: párate en el color ${lastColor.toLowerCase()}`);
+    }
+
+    function resetGame() {
+      gameRunning = false;
+      paused = false;
+      round = 0;
+      lastColor = "";
+      previousIndex = -1;
+
+      clearTimeout(colorTimeout);
+      clearInterval(timerInterval);
+      clearActive();
+      speechSynthesis.cancel();
+
+      roundEl.textContent = "0";
+      timerEl.textContent = "--";
+      instruction.textContent = "PRESIONA INICIAR";
+      updateButtons();
+    }
+
+    async function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (error) {
+        alert("El navegador no permitió activar la pantalla completa.");
+      }
+    }
+
+    startBtn.addEventListener("click", startGame);
+    pauseBtn.addEventListener("click", togglePause);
+    repeatBtn.addEventListener("click", repeatColor);
+    resetBtn.addEventListener("click", resetGame);
+    fullBtn.addEventListener("click", toggleFullscreen);
+
+    document.addEventListener("keydown", event => {
+      if (event.code === "Space") {
+        event.preventDefault();
+
+        if (!gameRunning) {
+          startGame();
+        } else {
+          togglePause();
+        }
+      }
+
+      if (event.key.toLowerCase() === "r") repeatColor();
+      if (event.key.toLowerCase() === "f") toggleFullscreen();
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      fullBtn.textContent = document.fullscreenElement
+        ? "⛶ SALIR DE PANTALLA COMPLETA"
+        : "⛶ PANTALLA COMPLETA";
+    });
+
+    updateButtons();
+  </script>
+</body>
+</html>
